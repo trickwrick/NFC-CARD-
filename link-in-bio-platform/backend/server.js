@@ -21,7 +21,11 @@ app.use(
 );
 app.use(express.json());
 
-// Health Check
+// Root & Health Check
+app.get("/", (req, res) => {
+  res.json({ status: "ok", message: "Linkly Backend API is running" });
+});
+
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", service: "Linkly Backend API" });
 });
