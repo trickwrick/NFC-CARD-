@@ -32,6 +32,10 @@ app.use("/api/profiles", profileRoutes);
 app.use("/api/nfc", nfcRoutes);
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Linkly backend running on http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Linkly backend running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
