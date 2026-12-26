@@ -228,9 +228,9 @@ export default function AdminPage() {
 
   // Authenticated Admin Dashboard
   return (
-    <div className="min-h-screen bg-[#FAFAFC] text-[#171717] flex flex-col lg:flex-row">
-      {/* Sidebar */}
-      <aside className="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-gray-200/80 p-5 flex flex-col justify-between shrink-0">
+    <div className="min-h-screen bg-[#FAFAFC] text-[#171717]">
+      {/* Fixed Sidebar */}
+      <aside className="w-full lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-gray-200/80 p-5 flex flex-col justify-between z-30">
         <div>
           <div className="flex items-center gap-2 mb-8">
             <span className="text-xl font-extrabold tracking-tight">
@@ -303,8 +303,9 @@ export default function AdminPage() {
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 p-6 lg:p-10 space-y-8 overflow-y-auto">
+      {/* Main Content (offset for fixed sidebar) */}
+      <main className="lg:pl-64">
+        <div className="p-6 lg:p-10 space-y-8">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-extrabold">
@@ -543,6 +544,7 @@ export default function AdminPage() {
             </div>
           </div>
         )}
+        </div>
       </main>
     </div>
   );
