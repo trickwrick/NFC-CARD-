@@ -12,6 +12,12 @@ import {
   Plus,
   ExternalLink,
   ShieldCheck,
+  LogOut,
+  BarChart3,
+  LayoutDashboard,
+  Lock,
+  Mail,
+  ArrowRight,
 } from "lucide-react";
 
 interface NfcInventoryItem {
@@ -46,7 +52,7 @@ const initialCards: NfcInventoryItem[] = [
   },
 ];
 
-const recentOrders = [
+const initialOrders = [
   {
     id: "#ORD-1042",
     customer: "Rohan Sharma",
@@ -70,11 +76,43 @@ const recentOrders = [
   },
 ];
 
+const weeklyAnalytics = [
+  { day: "Mon", views: 420, taps: 110 },
+  { day: "Tue", views: 580, taps: 145 },
+  { day: "Wed", views: 510, taps: 132 },
+  { day: "Thu", views: 740, taps: 198 },
+  { day: "Fri", views: 890, taps: 240 },
+  { day: "Sat", views: 670, taps: 185 },
+  { day: "Sun", views: 960, taps: 275 },
+];
+
+type TabKey = "overview" | "cards" | "orders";
+
 export default function AdminPage() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [email, setEmail] = useState("admin@linkly.bio");
+  const [password, setPassword] = useState("admin123");
+  const [loginError, setLoginError] = useState("");
+
+  const [activeTab, setActiveTab] = useState<TabKey>("overview");
   const [cards, setCards] = useState<NfcInventoryItem[]>(initialCards);
   const [search, setSearch] = useState("");
   const [newUid, setNewUid] = useState("");
   const [newHandle, setNewHandle] = useState("");
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email.trim() && password.trim()) {
+      setLoginError("");
+      setIsAuthenticated(true);
+    } else {
+      setLoginError("Please enter admin email and password.");
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+  };
 
   const toggleCard = (uid: string) => {
     setCards(
@@ -105,46 +143,191 @@ export default function AdminPage() {
       c.assignedTo.toLowerCase().includes(search.toLowerCase())
   );
 
-  return (
-    <div className="min-h-screen bg-[#FAFAFC] text-[#171717]">
-      {/* Top Admin Header */}
-      <header className="bg-white border-b border-gray-200/80 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="text-xl font-extrabold tracking-tight">
-                Linkly
-              </span>
-              <div className="w-7 h-7 rounded-lg bg-[#6D5EF5] flex items-center justify-center text-white">
-                <Link2 className="w-4 h-4" strokeWidth={2.5} />
-              </div>
-            </Link>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F5F3FF] text-[#6D5EF5] text-xs font-bold">
-              <ShieldCheck className="w-3.5 h-3.5" />
+  // Admin Login Screen
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#FAFAFC] flex flex-col justify-center items-center px-4 py-12">
+        <div className="w-full max-w-md bg-white rounded-3xl border border-gray-200/80 shadow-xl p-8 sm:p-10">
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <span className="text-2xl font-extrabold tracking-tight text-[#171717]">
+              Linkly
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-[#6D5EF5] flex items-center justify-center text-white">
+              <Link2 className="w-4 h-4" strokeWidth={2.5} />
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#F5F3FF] text-[#6D5EF5] text-xs font-bold">
               Admin
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="text-xs font-semibold text-gray-600 hover:text-[#6D5EF5]"
+          <h1 className="text-2xl font-extrabold text-center text-[#171717] mb-1">
+            Admin Portal Login
+          </h1>
+          <p className="text-xs text-gray-500 text-center mb-7">
+            Sign in to manage NFC cards, analytics, users, and orders.
+          </p>
+
+          {loginError && (
+            <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold">
+              {loginError}
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                Admin Email
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-[#6D5EF5]/30"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-[#6D5EF5]/30"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3.5 rounded-full bg-[#171717] hover:bg-[#6D5EF5] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              User Dashboard
-            </Link>
+              <span>Sign in to Admin</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
+
+          <div className="mt-6 pt-5 border-t border-gray-100 text-center">
             <Link
               href="/"
-              className="px-4 py-2 rounded-full bg-[#171717] text-white text-xs font-semibold hover:bg-[#6D5EF5] transition-colors"
+              className="text-xs font-semibold text-gray-500 hover:text-[#6D5EF5]"
             >
-              Back to Site
+              ← Back to Linkly Website
             </Link>
           </div>
         </div>
-      </header>
+      </div>
+    );
+  }
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+  // Authenticated Admin Dashboard
+  return (
+    <div className="min-h-screen bg-[#FAFAFC] text-[#171717] flex flex-col lg:flex-row">
+      {/* Sidebar */}
+      <aside className="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-gray-200/80 p-5 flex flex-col justify-between shrink-0">
+        <div>
+          <div className="flex items-center gap-2 mb-8">
+            <span className="text-xl font-extrabold tracking-tight">
+              Linkly
+            </span>
+            <div className="w-7 h-7 rounded-lg bg-[#6D5EF5] flex items-center justify-center text-white">
+              <Link2 className="w-4 h-4" strokeWidth={2.5} />
+            </div>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F5F3FF] text-[#6D5EF5] text-[10px] font-bold">
+              <ShieldCheck className="w-3 h-3" />
+              Admin
+            </span>
+          </div>
+
+          <nav className="flex lg:flex-col gap-2 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setActiveTab("overview")}
+              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer shrink-0 ${
+                activeTab === "overview"
+                  ? "bg-[#6D5EF5] text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              <span>Overview &amp; Analytics</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("cards")}
+              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer shrink-0 ${
+                activeTab === "cards"
+                  ? "bg-[#6D5EF5] text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <CreditCard className="w-4 h-4" />
+              <span>NFC Cards</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("orders")}
+              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer shrink-0 ${
+                activeTab === "orders"
+                  ? "bg-[#6D5EF5] text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Package className="w-4 h-4" />
+              <span>Orders</span>
+            </button>
+          </nav>
+        </div>
+
+        <div className="hidden lg:block pt-6 border-t border-gray-100 space-y-2">
+          <Link
+            href="/"
+            className="block px-4 py-2 rounded-xl text-xs font-semibold text-gray-500 hover:bg-gray-100"
+          >
+            View Live Website
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Log out</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 p-6 lg:p-10 space-y-8 overflow-y-auto">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-extrabold">
+              {activeTab === "overview" && "Dashboard & Analytics"}
+              {activeTab === "cards" && "NFC Card Inventory"}
+              {activeTab === "orders" && "NFC Product Orders"}
+            </h1>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Logged in as {email}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-red-50 text-red-600 text-xs font-bold cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Log out</span>
+          </button>
+        </div>
+
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
           <div className="bg-white rounded-3xl border border-gray-200/80 p-6">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-gray-500">
@@ -165,8 +348,8 @@ export default function AdminPage() {
               </span>
               <CreditCard className="w-4 h-4 text-[#6D5EF5]" />
             </div>
-            <p className="text-3xl font-extrabold">384</p>
-            <p className="text-xs text-gray-500 mt-1">Across 3 product types</p>
+            <p className="text-3xl font-extrabold">{cards.length}</p>
+            <p className="text-xs text-gray-500 mt-1">Live &amp; linked</p>
           </div>
 
           <div className="bg-white rounded-3xl border border-gray-200/80 p-6">
@@ -189,14 +372,66 @@ export default function AdminPage() {
               </span>
               <Package className="w-4 h-4 text-[#FFB4A2]" />
             </div>
-            <p className="text-3xl font-extrabold">14</p>
-            <p className="text-xs text-gray-500 mt-1">Ready for printing</p>
+            <p className="text-3xl font-extrabold">{initialOrders.length}</p>
+            <p className="text-xs text-gray-500 mt-1">Ready for fulfillment</p>
           </div>
         </div>
 
-        {/* Register NFC Card + Inventory */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-8 bg-white rounded-3xl border border-gray-200/80 p-6 space-y-5">
+        {/* Analytics Chart (Overview Tab) */}
+        {activeTab === "overview" && (
+          <div className="bg-white rounded-3xl border border-gray-200/80 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-base font-bold flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-[#6D5EF5]" />
+                  <span>Weekly Profile Views &amp; NFC Taps</span>
+                </h2>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Last 7 days platform activity
+                </p>
+              </div>
+              <div className="flex items-center gap-4 text-xs font-semibold">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#6D5EF5]" />
+                  Views
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FFB4A2]" />
+                  NFC Taps
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-7 gap-3 items-end h-48 pt-4">
+              {weeklyAnalytics.map((item) => (
+                <div
+                  key={item.day}
+                  className="flex flex-col items-center gap-2 h-full justify-end"
+                >
+                  <div className="w-full flex items-end justify-center gap-1 h-full">
+                    <div
+                      style={{ height: `${(item.views / 1000) * 100}%` }}
+                      className="w-3 sm:w-4 rounded-t-md bg-[#6D5EF5]"
+                      title={`Views: ${item.views}`}
+                    />
+                    <div
+                      style={{ height: `${(item.taps / 1000) * 100}%` }}
+                      className="w-3 sm:w-4 rounded-t-md bg-[#FFB4A2]"
+                      title={`NFC Taps: ${item.taps}`}
+                    />
+                  </div>
+                  <span className="text-[11px] font-semibold text-gray-500">
+                    {item.day}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* NFC Cards Section */}
+        {(activeTab === "overview" || activeTab === "cards") && (
+          <div className="bg-white rounded-3xl border border-gray-200/80 p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h2 className="text-lg font-bold">NFC Card Management</h2>
               <div className="relative">
@@ -211,7 +446,6 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Quick Register Form */}
             <form
               onSubmit={handleAddCard}
               className="flex flex-col sm:flex-row gap-3 bg-[#FAFAFC] p-4 rounded-2xl border border-gray-100"
@@ -239,7 +473,6 @@ export default function AdminPage() {
               </button>
             </form>
 
-            {/* Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
@@ -285,12 +518,14 @@ export default function AdminPage() {
               </table>
             </div>
           </div>
+        )}
 
-          {/* Recent NFC Orders */}
-          <div className="lg:col-span-4 bg-white rounded-3xl border border-gray-200/80 p-6 space-y-4">
+        {/* Orders Section */}
+        {(activeTab === "overview" || activeTab === "orders") && (
+          <div className="bg-white rounded-3xl border border-gray-200/80 p-6 space-y-4">
             <h2 className="text-lg font-bold">Recent NFC Orders</h2>
-            <div className="space-y-3">
-              {recentOrders.map((order) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {initialOrders.map((order) => (
                 <div
                   key={order.id}
                   className="p-4 rounded-2xl bg-[#FAFAFC] border border-gray-100 flex items-center justify-between"
@@ -307,7 +542,7 @@ export default function AdminPage() {
               ))}
             </div>
           </div>
-        </div>
+        )}
       </main>
     </div>
   );
