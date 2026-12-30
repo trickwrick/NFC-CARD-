@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { API_URL } from "@/lib/api";
 import {
   Link2,
   Users,
@@ -52,6 +53,14 @@ const initialCards: NfcInventoryItem[] = [
   },
 ];
 
+interface RegisteredUser {
+  _id: string;
+  name: string;
+  handle: string;
+  email: string;
+  createdAt: string;
+}
+
 const initialOrders = [
   {
     id: "#ORD-1042",
@@ -95,7 +104,18 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState("");
 
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
+  const [users, setUsers] = useState<RegisteredUser[]>([]);
   const [cards, setCards] = useState<NfcInventoryItem[]>(initialCards);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    fetch(`${API_URL}/api/auth/users`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setUsers(data);
+      })
+      .catch(() => {});
+  }, [isAuthenticated]);
   const [search, setSearch] = useState("");
   const [newUid, setNewUid] = useState("");
   const [newHandle, setNewHandle] = useState("");
@@ -336,7 +356,7 @@ export default function AdminPage() {
               </span>
               <Users className="w-4 h-4 text-[#6D5EF5]" />
             </div>
-            <p className="text-3xl font-extrabold">1,420</p>
+            <p className="text-3xl font-extrabold">{users.length || 1420}</p>
             <p className="text-xs text-emerald-600 font-semibold mt-1">
               +18% this month
             </p>
@@ -518,6 +538,44 @@ export default function AdminPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* Registered Users (Live from MongoDB) */}
+        {activeTab === "overview" && (
+          <div className="bg-white rounded-3xl border border-gray-200/80 p-6 space-y-4">
+            <h2 className="text-lg font-bold">
+              Registered Users ({users.length})
+            </h2>
+            {users.length === 0 ? (
+              <p className="text-xs text-gray-500">
+                No users loaded yet. Sign up on /signup to see live records
+                here.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-gray-100 text-gray-400 uppercase">
+                      <th className="py-2.5 font-semibold">Name</th>
+                      <th className="py-2.5 font-semibold">Handle</th>
+                      <th className="py-2.5 font-semibold">Email</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {users.map((u) => (
+                      <tr key={u._id}>
+                        <td className="py-3 font-bold">{u.name}</td>
+                        <td className="py-3 text-[#6D5EF5] font-semibold">
+                          @{u.handle}
+                        </td>
+                        <td className="py-3 text-gray-600">{u.email}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 

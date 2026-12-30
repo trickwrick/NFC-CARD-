@@ -77,3 +77,12 @@ exports.login = async (req, res) => {
 exports.getMe = async (req, res) => {
   return res.json({ user: req.user });
 };
+
+exports.getAllUsers = async (req, res) => {
+  try {
+    const users = await User.find().select("-password").sort({ createdAt: -1 });
+    return res.json(users);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
