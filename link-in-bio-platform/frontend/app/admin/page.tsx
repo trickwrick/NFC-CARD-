@@ -58,6 +58,7 @@ interface RegisteredUser {
   name: string;
   handle: string;
   email: string;
+  isActive?: boolean;
   createdAt: string;
 }
 
@@ -132,6 +133,17 @@ export default function AdminPage() {
 
   const handleLogout = () => {
     setIsAuthenticated(false);
+  };
+
+  const toggleUser = async (id: string) => {
+    setUsers(
+      users.map((u) =>
+        u._id === id ? { ...u, isActive: !(u.isActive ?? true) } : u
+      )
+    );
+    await fetch(`${API_URL}/api/auth/users/${id}/toggle`, {
+      method: "PATCH",
+    }).catch(() => {});
   };
 
   const toggleCard = (uid: string) => {
@@ -572,18 +584,35 @@ export default function AdminPage() {
                       <th className="py-2.5 font-semibold">Name</th>
                       <th className="py-2.5 font-semibold">Handle</th>
                       <th className="py-2.5 font-semibold">Email</th>
+                      <th className="py-2.5 font-semibold">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {users.map((u) => (
-                      <tr key={u._id}>
-                        <td className="py-3 font-bold">{u.name}</td>
-                        <td className="py-3 text-[#6D5EF5] font-semibold">
-                          @{u.handle}
-                        </td>
-                        <td className="py-3 text-gray-600">{u.email}</td>
-                      </tr>
-                    ))}
+                    {users.map((u) => {
+                      const active = u.isActive ?? true;
+                      return (
+                        <tr key={u._id}>
+                          <td className="py-3 font-bold">{u.name}</td>
+                          <td className="py-3 text-[#6D5EF5] font-semibold">
+                            @{u.handle}
+                          </td>
+                          <td className="py-3 text-gray-600">{u.email}</td>
+                          <td className="py-3">
+                            <button
+                              type="button"
+                              onClick={() => toggleUser(u._id)}
+                              className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
+                                active
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-red-50 text-red-600"
+                              }`}
+                            >
+                              {active ? "Active" : "Deactive"}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

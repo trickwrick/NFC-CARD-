@@ -4,6 +4,7 @@ const {
   login,
   getMe,
   getAllUsers,
+  toggleUserStatus,
 } = require("../controllers/authController");
 const { protect } = require("../middleware/auth");
 
@@ -13,5 +14,6 @@ router.post("/register", register);
 router.post("/login", login);
 router.get("/me", protect, getMe);
 router.get("/users", getAllUsers);
+router.patch("/users/:id/toggle", toggleUserStatus);
 
 module.exports = router;
