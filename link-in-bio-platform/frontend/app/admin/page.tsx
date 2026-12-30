@@ -95,7 +95,7 @@ const weeklyAnalytics = [
   { day: "Sun", views: 960, taps: 275 },
 ];
 
-type TabKey = "overview" | "cards" | "orders";
+type TabKey = "overview" | "users" | "cards" | "orders";
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -277,6 +277,18 @@ export default function AdminPage() {
             >
               <LayoutDashboard className="w-4 h-4" />
               <span>Overview &amp; Analytics</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("users")}
+              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer shrink-0 ${
+                activeTab === "users"
+                  ? "bg-[#6D5EF5] text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              <span>Users ({users.length})</span>
             </button>
             <button
               type="button"
@@ -542,7 +554,7 @@ export default function AdminPage() {
         )}
 
         {/* Registered Users (Live from MongoDB) */}
-        {activeTab === "overview" && (
+        {(activeTab === "overview" || activeTab === "users") && (
           <div className="bg-white rounded-3xl border border-gray-200/80 p-6 space-y-4">
             <h2 className="text-lg font-bold">
               Registered Users ({users.length})
