@@ -422,54 +422,145 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Analytics Chart (Overview Tab) */}
+        {/* Analytics Graph Section (Overview Tab) */}
         {activeTab === "overview" && (
-          <div className="bg-white rounded-3xl border border-gray-200/80 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-base font-bold flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-[#6D5EF5]" />
-                  <span>Weekly Profile Views &amp; NFC Taps</span>
-                </h2>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  Last 7 days platform activity
-                </p>
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            {/* SVG Area / Line Graph */}
+            <div className="xl:col-span-8 bg-white rounded-3xl border border-gray-200/80 p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                <div>
+                  <h2 className="text-base font-bold flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-[#6D5EF5]" />
+                    <span>Weekly Profile Views &amp; NFC Taps</span>
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Real-time 7-day growth curve
+                  </p>
+                </div>
+                <div className="flex items-center gap-4 text-xs font-semibold">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#6D5EF5]" />
+                    Views (4,770)
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FFB4A2]" />
+                    NFC Taps (1,285)
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-4 text-xs font-semibold">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#6D5EF5]" />
-                  Views
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FFB4A2]" />
-                  NFC Taps
-                </span>
+
+              {/* Smooth SVG Area Graph */}
+              <div className="relative h-56 w-full">
+                <svg
+                  viewBox="0 0 700 200"
+                  className="w-full h-full overflow-visible"
+                  preserveAspectRatio="none"
+                >
+                  <defs>
+                    <linearGradient id="viewsGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#6D5EF5" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="#6D5EF5" stopOpacity="0.0" />
+                    </linearGradient>
+                    <linearGradient id="tapsGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#FFB4A2" stopOpacity="0.35" />
+                      <stop offset="100%" stopColor="#FFB4A2" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Horizontal Grid Lines */}
+                  {[40, 80, 120, 160].map((y) => (
+                    <line
+                      key={y}
+                      x1="0"
+                      y1={y}
+                      x2="700"
+                      y2={y}
+                      stroke="#F1F5F9"
+                      strokeWidth="1"
+                    />
+                  ))}
+
+                  {/* Views Area & Line */}
+                  <path
+                    d="M0,130 C90,110 140,85 210,95 C280,105 350,55 420,40 C490,25 560,65 630,35 L700,20 L700,190 L0,190 Z"
+                    fill="url(#viewsGrad)"
+                  />
+                  <path
+                    d="M0,130 C90,110 140,85 210,95 C280,105 350,55 420,40 C490,25 560,65 630,35 L700,20"
+                    fill="none"
+                    stroke="#6D5EF5"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+
+                  {/* NFC Taps Area & Line */}
+                  <path
+                    d="M0,165 C90,155 140,145 210,150 C280,155 350,130 420,115 C490,100 560,125 630,105 L700,90 L700,190 L0,190 Z"
+                    fill="url(#tapsGrad)"
+                  />
+                  <path
+                    d="M0,165 C90,155 140,145 210,150 C280,155 350,130 420,115 C490,100 560,125 630,105 L700,90"
+                    fill="none"
+                    stroke="#FFB4A2"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                </svg>
+
+                {/* X-Axis Days */}
+                <div className="flex justify-between text-[11px] font-semibold text-gray-400 mt-2 px-1">
+                  {weeklyAnalytics.map((item) => (
+                    <span key={item.day}>{item.day}</span>
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-3 items-end h-48 pt-4">
-              {weeklyAnalytics.map((item) => (
-                <div
-                  key={item.day}
-                  className="flex flex-col items-center gap-2 h-full justify-end"
-                >
-                  <div className="w-full flex items-end justify-center gap-1 h-full">
-                    <div
-                      style={{ height: `${(item.views / 1000) * 100}%` }}
-                      className="w-3 sm:w-4 rounded-t-md bg-[#6D5EF5]"
-                      title={`Views: ${item.views}`}
-                    />
-                    <div
-                      style={{ height: `${(item.taps / 1000) * 100}%` }}
-                      className="w-3 sm:w-4 rounded-t-md bg-[#FFB4A2]"
-                      title={`NFC Taps: ${item.taps}`}
-                    />
+            {/* Traffic Source Breakdown */}
+            <div className="xl:col-span-4 bg-white rounded-3xl border border-gray-200/80 p-6 flex flex-col justify-between">
+              <div>
+                <h2 className="text-base font-bold mb-1">Traffic Sources</h2>
+                <p className="text-xs text-gray-500 mb-6">
+                  How visitors open Linkly profiles
+                </p>
+
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex justify-between text-xs font-bold mb-1.5">
+                      <span>NFC Card Taps</span>
+                      <span className="text-[#6D5EF5]">54%</span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-gray-100 overflow-hidden">
+                      <div className="h-full w-[54%] rounded-full bg-[#6D5EF5]" />
+                    </div>
                   </div>
-                  <span className="text-[11px] font-semibold text-gray-500">
-                    {item.day}
-                  </span>
+
+                  <div>
+                    <div className="flex justify-between text-xs font-bold mb-1.5">
+                      <span>Direct Bio Link</span>
+                      <span className="text-[#E06D53]">31%</span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-gray-100 overflow-hidden">
+                      <div className="h-full w-[31%] rounded-full bg-[#FFB4A2]" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs font-bold mb-1.5">
+                      <span>QR Code Scans</span>
+                      <span className="text-emerald-600">15%</span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-gray-100 overflow-hidden">
+                      <div className="h-full w-[15%] rounded-full bg-emerald-500" />
+                    </div>
+                  </div>
                 </div>
-              ))}
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-xs">
+                <span className="text-gray-500">Top Device</span>
+                <span className="font-bold text-[#171717]">iPhone (62%)</span>
+              </div>
             </div>
           </div>
         )}
