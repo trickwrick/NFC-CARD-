@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { API_URL } from "@/lib/api";
 import {
   Link2,
   Plus,
@@ -48,12 +49,60 @@ const initialLinks: LinkItem[] = [
 
 export default function DashboardPage() {
   const [links, setLinks] = useState<LinkItem[]>(initialLinks);
+  const [handle, setHandle] = useState("maya");
+  const [views, setViews] = useState(1284);
   const [newTitle, setNewTitle] = useState("");
   const [newUrl, setNewUrl] = useState("");
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    const token = localStorage.getItem("linkly_token");
+    if (!token) return;
+    fetch(`${API_URL}/api/profiles/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((profile) => {
+        if (!profile) return;
+        if (profile.handle) setHandle(profile.handle);
+        if (typeof profile.views === "number") setViews(profile.views);
+        if (Array.isArray(profile.links) && profile.links.length > 0) {
+          setLinks(
+            profile.links.map((l: { _id?: string; title: string; url: string; clicks?: number; isActive?: boolean }, i: number) => ({
+              id: l._id ? Number(l._id.slice(-6)) || i + 1 : i + 1,
+              title: l.title,
+              url: l.url,
+              clicks: l.clicks ?? 0,
+              active: l.isActive ?? true,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const syncLinksToApi = async (updated: LinkItem[]) => {
+    const token = localStorage.getItem("linkly_token");
+    if (!token) return;
+    await fetch(`${API_URL}/api/profiles/me`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        links: updated.map((l) => ({
+          title: l.title,
+          url: l.url,
+          clicks: l.clicks,
+          isActive: l.active,
+        })),
+      }),
+    }).catch(() => {});
+  };
+
   const handleCopy = () => {
-    navigator.clipboard?.writeText("https://linkly.bio/maya");
+    navigator.clipboard?.writeText(`https://linkly.bio/${handle}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -61,7 +110,7 @@ export default function DashboardPage() {
   const handleAddLink = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim() || !newUrl.trim()) return;
-    setLinks([
+    const updated = [
       {
         id: Date.now(),
         title: newTitle.trim(),
@@ -70,13 +119,17 @@ export default function DashboardPage() {
         active: true,
       },
       ...links,
-    ]);
+    ];
+    setLinks(updated);
+    syncLinksToApi(updated);
     setNewTitle("");
     setNewUrl("");
   };
 
   const handleDelete = (id: number) => {
-    setLinks(links.filter((l) => l.id !== id));
+    const updated = links.filter((l) => l.id !== id);
+    setLinks(updated);
+    syncLinksToApi(updated);
   };
 
   return (
@@ -95,7 +148,7 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/maya"
+              href={`/${handle}`}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5F3FF] text-[#6D5EF5] text-xs font-bold hover:bg-[#EDE9FE] transition-colors"
             >
               <Eye className="w-3.5 h-3.5" />
@@ -130,7 +183,7 @@ export default function DashboardPage() {
           <div className="grid grid-cols-3 gap-4">
             <div className="bg-white rounded-2xl border border-gray-200/80 p-4">
               <p className="text-xs text-gray-500 font-medium">Profile Views</p>
-              <p className="text-2xl font-extrabold mt-1">1,284</p>
+              <p className="text-2xl font-extrabold mt-1">{views}</p>
             </div>
             <div className="bg-white rounded-2xl border border-gray-200/80 p-4">
               <p className="text-xs text-gray-500 font-medium">Link Clicks</p>

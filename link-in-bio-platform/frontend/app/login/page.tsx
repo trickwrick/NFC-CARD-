@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { API_URL } from "@/lib/api";
 import {
   Link2,
   Mail,
@@ -15,7 +17,37 @@ import {
 import { motion } from "framer-motion";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message || "Login failed");
+        setLoading(false);
+        return;
+      }
+      localStorage.setItem("linkly_token", data.token);
+      localStorage.setItem("linkly_user", JSON.stringify(data.user));
+      router.push("/dashboard");
+    } catch {
+      setError("Network error. Please try again.");
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white grid grid-cols-1 lg:grid-cols-12">
@@ -98,7 +130,12 @@ export default function LoginPage() {
             <div className="border-t border-gray-200 w-full" />
           </div>
 
-          <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4">
+            {error && (
+              <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold">
+                {error}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
                 Email or Username
@@ -107,6 +144,9 @@ export default function LoginPage() {
                 <Mail className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="maya@linkly.bio"
                   className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-[#6D5EF5]/30 outline-none text-sm text-[#171717] transition-all"
                 />
@@ -129,6 +169,9 @@ export default function LoginPage() {
                 <Lock className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   className="w-full pl-11 pr-11 py-3.5 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-[#6D5EF5]/30 outline-none text-sm text-[#171717] transition-all"
                 />
@@ -149,9 +192,10 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-full bg-[#6D5EF5] hover:bg-[#5B4CE0] text-white font-semibold text-sm shadow-lg shadow-[#6D5EF5]/25 transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
+              disabled={loading}
+              className="w-full py-3.5 rounded-full bg-[#6D5EF5] hover:bg-[#5B4CE0] disabled:opacity-60 text-white font-semibold text-sm shadow-lg shadow-[#6D5EF5]/25 transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
             >
-              <span>Log in</span>
+              <span>{loading ? "Logging in..." : "Log in"}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
