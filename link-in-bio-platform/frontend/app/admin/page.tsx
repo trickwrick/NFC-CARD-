@@ -106,17 +106,33 @@ export default function AdminPage() {
 
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
   const [users, setUsers] = useState<RegisteredUser[]>([]);
+  const [orders, setOrders] = useState(initialOrders);
   const [cards, setCards] = useState<NfcInventoryItem[]>(initialCards);
 
-  useEffect(() => {
-    if (!isAuthenticated) return;
+  const fetchUsers = () => {
     fetch(`${API_URL}/api/auth/users`)
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         if (Array.isArray(data)) setUsers(data);
       })
       .catch(() => {});
+  };
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    fetchUsers();
   }, [isAuthenticated]);
+
+  const cycleOrderStatus = (id: string) => {
+    const flow = ["Printing", "Shipped", "Delivered"];
+    setOrders(
+      orders.map((o) => {
+        if (o.id !== id) return o;
+        const next = flow[(flow.indexOf(o.status) + 1) % flow.length];
+        return { ...o, status: next };
+      })
+    );
+  };
   const [search, setSearch] = useState("");
   const [newUid, setNewUid] = useState("");
   const [newHandle, setNewHandle] = useState("");
@@ -659,9 +675,18 @@ export default function AdminPage() {
         {/* Registered Users (Live from MongoDB) */}
         {(activeTab === "overview" || activeTab === "users") && (
           <div className="bg-white rounded-3xl border border-gray-200/80 p-6 space-y-4">
-            <h2 className="text-lg font-bold">
-              Registered Users ({users.length})
-            </h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">
+                Registered Users ({users.length})
+              </h2>
+              <button
+                type="button"
+                onClick={fetchUsers}
+                className="px-3.5 py-1.5 rounded-full bg-[#F5F3FF] text-[#6D5EF5] text-xs font-bold hover:bg-[#EDE9FE] cursor-pointer"
+              >
+                Refresh
+              </button>
+            </div>
             {users.length === 0 ? (
               <p className="text-xs text-gray-500">
                 No users loaded yet. Sign up on /signup to see live records
@@ -716,7 +741,7 @@ export default function AdminPage() {
           <div className="bg-white rounded-3xl border border-gray-200/80 p-6 space-y-4">
             <h2 className="text-lg font-bold">Recent NFC Orders</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {initialOrders.map((order) => (
+              {orders.map((order) => (
                 <div
                   key={order.id}
                   className="p-4 rounded-2xl bg-[#FAFAFC] border border-gray-100 flex items-center justify-between"
@@ -724,9 +749,13 @@ export default function AdminPage() {
                   <div>
                     <p className="text-xs font-bold">{order.customer}</p>
                     <p className="text-[11px] text-gray-500">{order.item}</p>
-                    <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full bg-[#F5F3FF] text-[#6D5EF5] text-[10px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => cycleOrderStatus(order.id)}
+                      className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-[#F5F3FF] hover:bg-[#EDE9FE] text-[#6D5EF5] text-[10px] font-bold cursor-pointer"
+                    >
                       {order.status}
-                    </span>
+                    </button>
                   </div>
                   <span className="text-sm font-extrabold">{order.amount}</span>
                 </div>
